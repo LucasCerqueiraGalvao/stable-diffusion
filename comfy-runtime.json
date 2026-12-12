@@ -1,0 +1,13 @@
+{
+  "comment": "ComfyUI used by generate_auto_image.py when it starts a server. Paths are relative to this file. The original ComfyUI folder keeps models, custom nodes, workflows and output; this runtime adds Anima support (newer ComfyUI, torch 2.10 cu128, newer Impact Pack).",
+  "root": "runtime/ComfyUI-6e6edc66",
+  "python": "runtime/venv/Scripts/python.exe",
+  "args": [
+    "--extra-model-paths-config", "runtime/extra-model-paths.yaml",
+    "--output-directory", "ComfyUI/output",
+    "--disable-api-nodes",
+    "--disable-dynamic-vram",
+    "--reserve-vram", "2"
+  ],
+  "default_workflow": "ComfyUI/user/default/workflows/Dream Weaver - Anima Fast.json"
+}

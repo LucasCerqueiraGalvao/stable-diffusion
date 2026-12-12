@@ -33,6 +33,9 @@ ComfyUI/temp/
 ComfyUI/venv/
 ComfyUI/.venv/
 
+# Separate Anima-capable ComfyUI runtime and its venv (see comfy-runtime.json).
+runtime/
+
 ComfyUI/input/**
 !ComfyUI/input/
 !ComfyUI/input/example.png

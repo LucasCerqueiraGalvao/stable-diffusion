@@ -39,7 +39,32 @@ class ManagedComfyServer:
     stderr_log_path: Path | None = None
 
 
+RUNTIME_CONFIG = Path(__file__).resolve().parent / "comfy-runtime.json"
+
+
+def load_runtime() -> dict[str, Any] | None:
+    """Optional separate ComfyUI runtime (see comfy-runtime.json); None keeps ComfyUI/."""
+    if not RUNTIME_CONFIG.is_file():
+        return None
+    config = json.loads(RUNTIME_CONFIG.read_text(encoding="utf-8"))
+    base = RUNTIME_CONFIG.parent
+
+    def resolve(value: str) -> str:
+        return str((base / value).resolve()) if (base / value).exists() else value
+
+    return {
+        "root": (base / config["root"]).resolve(),
+        "python": (base / config["python"]).resolve(),
+        "args": [resolve(arg) for arg in config.get("args", [])],
+        "default_workflow": (base / config["default_workflow"]).resolve()
+        if config.get("default_workflow") else None,
+    }
+
+
 def default_workflow_path() -> Path:
+    runtime = load_runtime()
+    if runtime and runtime["default_workflow"]:
+        return runtime["default_workflow"]
     return (
         Path(__file__).resolve().parent
         / "ComfyUI"
@@ -184,6 +209,9 @@ def server_healthcheck(server: str) -> bool:
 
 
 def comfy_python_path(comfy_root: Path) -> Path:
+    runtime = load_runtime()
+    if runtime:
+        return runtime["python"]
     candidates = [
         comfy_root / "venv" / "Scripts" / "python.exe",
         comfy_root / "python_embeded" / "python.exe",
@@ -201,7 +229,12 @@ def start_managed_comfy_server(comfy_root: Path, server: str) -> ManagedComfySer
     stdout_log_path = logs_dir / "comfyui.auto.out.log"
     stderr_log_path = logs_dir / "comfyui.auto.err.log"
     python_path = comfy_python_path(comfy_root)
+    runtime = load_runtime()
     command = [str(python_path), "main.py", "--listen", host, "--port", str(port)]
+    if runtime:
+        # The runtime serves the original models and writes to the original output,
+        # so saved image paths still resolve under comfy_root.
+        command += runtime["args"]
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
     with stdout_log_path.open("a", encoding="utf-8") as stdout_log, stderr_log_path.open(
@@ -209,7 +242,7 @@ def start_managed_comfy_server(comfy_root: Path, server: str) -> ManagedComfySer
     ) as stderr_log:
         process = subprocess.Popen(
             command,
-            cwd=str(comfy_root),
+            cwd=str(runtime["root"] if runtime else comfy_root),
             stdout=stdout_log,
             stderr=stderr_log,
             creationflags=creationflags,
