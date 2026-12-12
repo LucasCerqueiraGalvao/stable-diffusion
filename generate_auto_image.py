@@ -228,8 +228,10 @@ def start_managed_comfy_server(comfy_root: Path, server: str) -> ManagedComfySer
     logs_dir.mkdir(parents=True, exist_ok=True)
     stdout_log_path = logs_dir / "comfyui.auto.out.log"
     stderr_log_path = logs_dir / "comfyui.auto.err.log"
-    python_path = comfy_python_path(comfy_root)
     runtime = load_runtime()
+    # The runtime's own venv always wins: callers such as older Dream Weaver builds may
+    # override comfy_python_path with the original ComfyUI venv, which cannot boot it.
+    python_path = runtime["python"] if runtime else comfy_python_path(comfy_root)
     command = [str(python_path), "main.py", "--listen", host, "--port", str(port)]
     if runtime:
         # The runtime serves the original models and writes to the original output,
