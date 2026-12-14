@@ -1,8 +1,8 @@
 {
   "id": "bd2bb0e7-053e-4c7a-a260-6c74b2568b12",
   "revision": 0,
-  "last_node_id": 143,
-  "last_link_id": 74,
+  "last_node_id": 144,
+  "last_link_id": 75,
   "nodes": [
     {
       "id": 19,
@@ -534,7 +534,7 @@
         "text": ""
       },
       "widgets_values": [
-        "Dream Weaver default - Anima Aesthetic v1.0, no LoRAs\ner_sde / simple, 30 steps, CFG 4, 896x1344\nOne Face Detailer pass (guide 768, denoise 0.35). No upscale, hires or second face pass:\nthose nodes stay in the graph but are not connected to Save Image."
+        "Dream Weaver default - Anima Aesthetic v1.0 + style LoRA dreamweaver-style-c0703 (strength 1.0;\nthe app sets the strength and adds the trigger dwdoopsstyle)\ner_sde / simple, 30 steps, CFG 4, 896x1344\nOne Face Detailer pass (guide 768, denoise 0.35). No upscale, hires or second face pass:\nthose nodes stay in the graph but are not connected to Save Image."
       ],
       "color": "#323",
       "bgcolor": "#535"
@@ -2571,9 +2571,7 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            7,
-            21,
-            37
+            75
           ]
         }
       ],
@@ -2810,6 +2808,64 @@
         2016,
         "disabled"
       ]
+    },
+    {
+      "id": 144,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        332.7842102050781,
+        693.7103271484375
+      ],
+      "size": [
+        307.6,
+        82
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 75
+        },
+        {
+          "name": "lora_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "lora_name"
+          },
+          "link": null
+        },
+        {
+          "name": "strength_model",
+          "type": "FLOAT",
+          "widget": {
+            "name": "strength_model"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            7,
+            21,
+            37
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "dreamweaver-style-c0703.safetensors",
+        1.0
+      ],
+      "title": "LoRA - Dreamweaver Style"
     }
   ],
   "links": [
@@ -2847,7 +2903,7 @@
     ],
     [
       7,
-      30,
+      144,
       0,
       26,
       0,
@@ -2959,7 +3015,7 @@
     ],
     [
       21,
-      30,
+      144,
       0,
       36,
       0,
@@ -3031,7 +3087,7 @@
     ],
     [
       37,
-      30,
+      144,
       0,
       93,
       0,
@@ -3236,6 +3292,14 @@
       62,
       0,
       "IMAGE"
+    ],
+    [
+      75,
+      30,
+      0,
+      144,
+      0,
+      "MODEL"
     ]
   ],
   "groups": [
